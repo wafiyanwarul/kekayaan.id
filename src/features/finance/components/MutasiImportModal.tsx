@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   AlertTriangle,
+  Building2,
   CheckCircle2,
   ChevronDown,
   FileText,
@@ -11,8 +12,11 @@ import {
   Trash2,
   Upload,
   X,
+  Zap,
 } from "lucide-react"
+import { BrandSuccessIcon } from "@/components/shared/BrandIllustrations"
 import { createClient } from "@/lib/supabase/client"
+import { apiFetch } from "@/lib/api-client"
 import { cn, formatRupiah } from "@/lib/utils"
 import { DatePicker } from "./DatePicker"
 import type { FinanceCategory, FinanceTransaction, ParsedTransaction } from "../types"
@@ -90,7 +94,7 @@ export function MutasiImportModal({ categories, userId, onClose, onImported }: P
       setTimeout(() => setProcessingMsg("Menganalisis transaksi..."), 1200)
       setTimeout(() => setProcessingMsg("Menyarankan kategori dengan AI..."), 2400)
 
-      const res = await fetch("/api/mutasi/extract", {
+      const res = await apiFetch("/api/mutasi/extract", {
         method: "POST",
         body: formData,
       })
@@ -317,23 +321,23 @@ export function MutasiImportModal({ categories, userId, onClose, onImported }: P
 
               {/* Info row */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <div className="flex items-center gap-2 rounded-lg border border-[#1e2235] bg-[#1a1d2e] p-3">
-                  <span className="text-base">🏦</span>
+                <div className="flex items-center gap-2.5 rounded-lg border border-[#1e2235] bg-[#1a1d2e] p-3">
+                  <Building2 className="h-4 w-4 shrink-0 text-indigo-400" />
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Bank</p>
                     <p className="text-xs font-semibold text-white">BCA (mBCA)</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 rounded-lg border border-[#1e2235] bg-[#1a1d2e] p-3">
-                  <span className="text-base">📄</span>
+                <div className="flex items-center gap-2.5 rounded-lg border border-[#1e2235] bg-[#1a1d2e] p-3">
+                  <FileText className="h-4 w-4 shrink-0 text-sky-400" />
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Format</p>
                     <p className="text-xs font-semibold text-white">PDF · Maks {MAX_FILE_MB} MB</p>
                   </div>
                 </div>
                 {remaining !== null && (
-                  <div className="flex items-center gap-2 rounded-lg border border-[#1e2235] bg-[#1a1d2e] p-3">
-                    <span className="text-base">⚡</span>
+                  <div className="flex items-center gap-2.5 rounded-lg border border-[#1e2235] bg-[#1a1d2e] p-3">
+                    <Zap className="h-4 w-4 shrink-0 text-amber-400" />
                     <div>
                       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kuota</p>
                       <p className="text-xs font-semibold text-white">{remaining}/{DAILY_LIMIT} hari ini</p>
@@ -390,8 +394,9 @@ export function MutasiImportModal({ categories, userId, onClose, onImported }: P
                     {rows.length} transaksi
                   </span>
                   {uncategorisedCount > 0 && (
-                    <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                      ⚠️ {uncategorisedCount} belum berkategori
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300">
+                      <AlertTriangle className="h-3 w-3 shrink-0" />
+                      {uncategorisedCount} belum berkategori
                     </span>
                   )}
                   {selectedIds.size > 0 && (
@@ -555,7 +560,7 @@ export function MutasiImportModal({ categories, userId, onClose, onImported }: P
                                 {filteredCats.map((cat) => (
                                   <option key={cat.id} value={cat.id}>
                                     {cat.name}
-                                    {row.suggested_category === cat.name ? " ✨" : ""}
+                                    {row.suggested_category === cat.name ? " (AI)" : ""}
                                   </option>
                                 ))}
                               </select>
@@ -610,11 +615,9 @@ export function MutasiImportModal({ categories, userId, onClose, onImported }: P
           {/* ===== STEP 4: SUCCESS ===== */}
           {step === "success" && (
             <div className="flex flex-col items-center justify-center gap-6 py-16">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/15">
-                <CheckCircle2 className="h-10 w-10 text-emerald-400" />
-              </div>
+              <BrandSuccessIcon className="h-20 w-20" />
               <div className="text-center">
-                <p className="text-xl font-bold text-white">Import Berhasil! 🎉</p>
+                <p className="text-xl font-bold text-white">Import Berhasil!</p>
                 <p className="mt-2 text-sm text-slate-400">
                   <span className="font-semibold text-emerald-300">{importedCount} transaksi</span> berhasil ditambahkan ke Expense Tracker.
                 </p>

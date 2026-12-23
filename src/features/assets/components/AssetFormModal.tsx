@@ -85,11 +85,11 @@ export function AssetFormModal({ userId, asset, onClose, onSaved }: Props) {
               maxHeight={180}
               groups={[
                 {
-                  label: "💧 Likuid",
+                  label: "Likuid (Mudah Dicairkan)",
                   options: ASSET_CATEGORIES.liquid.map(c => ({ value: c, label: c.replace("_", " ") })),
                 },
                 {
-                  label: "🏗️ Non-Likuid",
+                  label: "Non-Likuid (Aset Tetap)",
                   options: ASSET_CATEGORIES.non_liquid.map(c => ({ value: c, label: c.replace("_", " ") })),
                 },
               ]}

@@ -139,7 +139,29 @@ export default function PrivacyPage() {
                 Saat Anda mengunggah berkas mutasi rekening bank untuk diekstraksi menggunakan fitur AI extractor kami, berkas tersebut ditransmisikan secara aman melalui REST API terenkripsi.
               </p>
               <p>
-                Kami <strong>tidak menyimpan salinan fisik berkas PDF mutasi bank Anda secara permanen</strong> di penyimpanan cloud setelah proses pemindaian dan ekstraksi teks selesai dilakukan. Hasil pemrosesan segera diubah menjadi catatan angka transaksi biasa dan diklasifikasikan ke dalam kategori yang sesuai demi kenyamanan dan perlindungan privasi optimal Anda.
+                Kami <strong>tidak menyimpan salinan fisik berkas PDF mutasi bank Anda secara permanen</strong> di penyimpanan cloud setelah proses pemindaian dan ekstraksi teks selesai dilakukan. Untuk transaksi yang belum terklasifikasi secara lokal, hanya deskripsi ringkas transaksi yang dikirim ke layanan AI pihak ketiga (Groq) tanpa menyimpan data pribadi Anda.
+              </p>
+            </div>
+          </section>
+
+          <hr className="border-slate-800/60" />
+
+          {/* Section 5 */}
+          <section className="space-y-3" id="delete-account">
+            <div className="flex items-center gap-2 text-indigo-400 font-bold text-base sm:text-lg">
+              <Lock className="h-5 w-5 shrink-0" />
+              <h2>5. Penghapusan Akun & Data Permanen</h2>
+            </div>
+            <div className="space-y-3 text-slate-300 text-sm leading-relaxed">
+              <p>
+                Anda memiliki kendali penuh atas data Anda. Anda dapat menghapus akun beserta seluruh data aset, transaksi, target keuangan, dan riwayat penggunaan secara permanen langsung dari dalam aplikasi melalui menu <strong>Settings &rarr; Hapus Akun Permanen</strong>.
+              </p>
+              <p>
+                Alternatifnya, Anda juga dapat mengajukan penghapusan akun dengan mengirimkan email ke{" "}
+                <a href="mailto:support@kekayaan.id" className="text-indigo-400 hover:text-indigo-300 underline">
+                  support@kekayaan.id
+                </a>{" "}
+                menggunakan alamat email yang terdaftar.
               </p>
             </div>
           </section>

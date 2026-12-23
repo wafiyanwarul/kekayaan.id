@@ -3,6 +3,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
+import { BrandShieldLockIcon, BrandSuccessIcon } from "@/components/shared/BrandIllustrations"
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -116,8 +117,8 @@ export default function ResetPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f1117] px-4">
         <div className="w-full max-w-sm text-center space-y-5">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-green-500/20 border border-green-500/30 mb-2">
-            <span className="text-3xl">✅</span>
+          <div className="inline-flex items-center justify-center mb-2">
+            <BrandSuccessIcon className="w-16 h-16" />
           </div>
           <div className="space-y-2">
             <h2 className="text-xl font-bold text-white">Password Berhasil Diubah!</h2>
@@ -135,8 +136,8 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-sm space-y-6">
         {/* Header */}
         <div className="text-center space-y-1">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-500/30 mb-3">
-            <span className="text-2xl">🔐</span>
+          <div className="inline-flex items-center justify-center mb-3">
+            <BrandShieldLockIcon className="w-12 h-12" />
           </div>
           <h1 className="text-2xl font-bold text-white">Buat Password Baru</h1>
           <p className="text-sm text-slate-400">
@@ -219,7 +220,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading || !sessionReady}
-              className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition"
+              className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition cursor-pointer"
             >
               {loading ? "Menyimpan..." : "Simpan Password Baru"}
             </button>

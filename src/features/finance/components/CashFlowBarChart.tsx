@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
+import { apiFetch } from "@/lib/api-client"
 import {
   BarChart,
   Bar,
@@ -70,7 +71,7 @@ export function CashFlowBarChart() {
     async function fetchData() {
       setLoading(true)
       try {
-        const res = await fetch(`/api/dashboard/history?months=${selectedMonths}`)
+        const res = await apiFetch(`/api/dashboard/history?months=${selectedMonths}`)
         if (!res.ok) throw new Error("Failed to fetch history")
         const json = await res.json()
         if (active && Array.isArray(json)) {

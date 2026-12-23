@@ -1,5 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
+import { apiFetch } from "@/lib/api-client"
 import {
   AreaChart,
   Area,
@@ -70,7 +71,7 @@ export function NetWorthTrendChart() {
     async function fetchData() {
       setLoading(true)
       try {
-        const res = await fetch(`/api/dashboard/history?months=${selectedMonths}`)
+        const res = await apiFetch(`/api/dashboard/history?months=${selectedMonths}`)
         if (!res.ok) throw new Error("Failed to fetch history")
         const json = await res.json()
         if (active && Array.isArray(json)) {
@@ -95,7 +96,7 @@ export function NetWorthTrendChart() {
   return (
     <div className="rounded-2xl border border-[#1e2440] bg-[#181d30]/40 backdrop-blur-md p-6 space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1.5">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
             <CalendarRange className="h-3.5 w-3.5 text-indigo-400" />
@@ -130,7 +131,7 @@ export function NetWorthTrendChart() {
         </div>
 
         {/* Range Selector */}
-        <div className="flex bg-[#0f1117]/80 p-1 rounded-lg border border-[#1e2440] self-start sm:self-auto">
+        <div className="flex shrink-0 bg-[#0f1117]/80 p-1 rounded-lg border border-[#1e2440] self-start sm:self-auto">
           {[
             { label: "3B", value: 3 },
             { label: "6B", value: 6 },

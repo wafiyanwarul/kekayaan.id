@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/client"
 import { formatRupiah, formatCompact } from "@/lib/utils"
 import { ASSET_CATEGORIES } from "@/lib/constants"
 import { AnimatedCounter } from "@/components/shared/AnimatedCounter"
+import { BrandWalletEmptyIcon } from "@/components/shared/BrandIllustrations"
 import { AssetFormModal } from "./AssetFormModal"
 
 interface Asset {
@@ -68,7 +69,7 @@ export function AssetListClient({ initialAssets, userId }: Props) {
       {/* List */}
       {assets.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#1e2235] p-12 text-center">
-          <div className="text-4xl mb-3">💼</div>
+          <div className="mb-3"><BrandWalletEmptyIcon /></div>
           <p className="text-slate-400 text-sm">Belum ada aset. Tambahkan aset pertamamu!</p>
         </div>
       ) : (

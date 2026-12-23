@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   --color-background: #0f1117;
@@ -38,6 +39,13 @@
 
 * {
   border-color: var(--color-border);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 body {
@@ -271,10 +279,20 @@ html[data-theme="light"] {
   }
 
   /* Alert boxes styling (error / warning / info banner overrides) */
+  .bg-red-500\/5,
   .bg-red-500\/10,
-  .bg-red-500\/20 {
+  .bg-red-500\/20,
+  .bg-red-950\/10,
+  .bg-red-950\/20 {
     background-color: #fef2f2 !important;
     border-color: #fca5a5 !important;
+    color: #991b1b !important;
+  }
+  .text-red-200,
+  .text-red-300,
+  .text-red-300\/90,
+  .text-red-300\/80,
+  .text-red-400 {
     color: #b91c1c !important;
   }
 
@@ -346,29 +364,20 @@ html[data-theme="light"] {
   .text-cyan-300 { color: #0e7490 !important; }
   .text-cyan-200 { color: #155e75 !important; }
 
-  /* Orange: Makanan (Food) category + Hari Makan Tertinggi */
-  .bg-orange-500\/15 {
-    background-color: #fff7ed !important;
+  /* Amber: Makanan (Food) category + Hari Makan Tertinggi (soft warm gold) */
+  .bg-amber-500\/\[0\.08\],
+  .bg-amber-500\/10,
+  .bg-amber-500\/15 {
+    background-color: #fffbeb !important;
   }
-  .bg-orange-500\/10 {
-    background-color: #fff7ed !important;
+  .border-amber-500\/25,
+  .border-amber-500\/30 {
+    border-color: #fcd34d !important;
   }
-  .border-orange-500\/40,
-  .border-orange-500\/30 {
-    border-color: #fdba74 !important;
+  .text-amber-300,
+  .text-amber-400 {
+    color: #b45309 !important;
   }
-  .text-orange-400 { color: #ea580c !important; }
-  .bg-orange-500\/20 { background-color: #ffedd5 !important; }
-  .text-orange-300 { color: #f97316 !important; }
-
-  /* Sky: Transportasi category */
-  .bg-sky-500\/15 {
-    background-color: #f0f9ff !important;
-  }
-  .border-sky-400\/40 {
-    border-color: #7dd3fc !important;
-  }
-  .text-sky-400 { color: #0284c7 !important; }
 
 
   /* 6. Recharts Styles Overrides */

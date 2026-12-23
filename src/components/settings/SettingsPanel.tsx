@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useMemo, useRef } from "react"
+import { useRouter } from "next/navigation"
 import {
   AlertTriangle,
   CheckCircle2,
@@ -26,6 +27,7 @@ import {
 import { useAppPreferences } from "@/components/providers/AppPreferencesProvider"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/lib/supabase/client"
+import { apiFetch } from "@/lib/api-client"
 
 const MAINTENANCE_KEY = "kekayaan-id-maintenance-mode"
 const UPGRADE_KEY = "kekayaan-id-upgrading-system"
@@ -591,6 +593,9 @@ export function SettingsPanel() {
 
       {/* ── Privacy Policy (Everyone) ─────────────────────────────────────── */}
       <PrivacyPolicyCard />
+
+      {/* ── Delete Account (Everyone — Play Store / App Store Compliance) ─── */}
+      <DeleteAccountCard />
 
       {/* ── Admin & Super Admin Sections ──────────────────────────────────── */}
       {isAdminOrSuper && (
@@ -1860,7 +1865,7 @@ function ChangePasswordCard() {
         <form onSubmit={handleVerifyOTP} className="space-y-6 max-w-md animate-fade-in">
           <div className="text-left space-y-1">
             <h4 className="text-sm font-bold text-white">
-              Halo {displayName}! 👋
+              Halo {displayName}!
             </h4>
             <p className="text-xs text-slate-400 leading-relaxed">
               Silakan masukkan 6 digit kode OTP yang kami kirimkan ke email:
@@ -2067,5 +2072,142 @@ function SettingToggleCard({
         {statusText}
       </div>
     </div>
+  )
+}
+
+// ── Delete Account Card (Play Store & App Store Compliance) ─────────────────
+
+function DeleteAccountCard() {
+  const router = useRouter()
+  const [showConfirmModal, setShowConfirmModal] = useState(false)
+  const [confirmPhrase, setConfirmPhrase] = useState("")
+  const [deleting, setDeleting] = useState(false)
+  const [error, setError] = useState("")
+
+  async function handleDeleteAccount(e: React.FormEvent) {
+    e.preventDefault()
+    if (confirmPhrase.trim().toUpperCase() !== "HAPUS AKUN") {
+      setError("Ketik 'HAPUS AKUN' secara tepat untuk melanjutkan.")
+      return
+    }
+
+    setDeleting(true)
+    setError("")
+
+    try {
+      const res = await apiFetch("/api/account/delete", {
+        method: "DELETE",
+      })
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal menghapus akun.")
+      }
+
+      const supabase = createClient()
+      await supabase.auth.signOut().catch(() => {})
+      router.replace("/login?deleted=1")
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan saat menghapus akun.")
+      setDeleting(false)
+    }
+  }
+
+  return (
+    <>
+      <section className="rounded-xl border border-red-500/25 bg-red-950/10 p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
+              <Trash2 className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-white">Hapus Akun Permanen</h3>
+              <p className="mt-1 text-sm text-slate-400 max-w-xl">
+                Menghapus akun Anda beserta seluruh data aset, riwayat transaksi, target keuangan (goals), dan siklus bulanan secara permanen. Tindakan ini tidak dapat dibatalkan.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setConfirmPhrase("")
+              setError("")
+              setShowConfirmModal(true)
+            }}
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-500 cursor-pointer text-white-force"
+          >
+            <Trash2 className="h-4 w-4" />
+            Hapus Akun
+          </button>
+        </div>
+      </section>
+
+      {showConfirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-red-500/30 bg-[#1a1d2e] p-6 shadow-2xl space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <h4 className="text-lg font-bold text-white">Konfirmasi Hapus Akun</h4>
+                <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                  Seluruh data kekayaan, mutasi, transaksi, dan target Anda akan dihapus permanen dari server kami.
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleDeleteAccount} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-slate-300">
+                  Ketik <span className="font-bold text-red-400">HAPUS AKUN</span> untuk mengonfirmasi:
+                </label>
+                <input
+                  type="text"
+                  value={confirmPhrase}
+                  onChange={(e) => setConfirmPhrase(e.target.value)}
+                  placeholder="HAPUS AKUN"
+                  disabled={deleting}
+                  className="w-full rounded-lg border border-[#1e2235] bg-[#0f1117] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+                />
+              </div>
+
+              {error && (
+                <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs text-red-300">
+                  {error}
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmModal(false)}
+                  disabled={deleting}
+                  className="flex-1 rounded-lg border border-[#1e2235] py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/5 cursor-pointer disabled:opacity-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={deleting || confirmPhrase.trim().toUpperCase() !== "HAPUS AKUN"}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white transition hover:bg-red-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {deleting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Menghapus...
+                    </>
+                  ) : (
+                    "Hapus Permanen"
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
   )
 }

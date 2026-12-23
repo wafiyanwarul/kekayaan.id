@@ -3,6 +3,7 @@ import { useState } from "react"
 import { createClient } from "@/lib/supabase/client"
 import { formatRupiah, formatCompact } from "@/lib/utils"
 import { AnimatedCounter } from "@/components/shared/AnimatedCounter"
+import { BrandTargetEmptyIcon } from "@/components/shared/BrandIllustrations"
 import { GoalFormModal } from "./GoalFormModal"
 import {
   Target,
@@ -17,6 +18,10 @@ import {
   CheckCircle2,
   Sparkles,
   Percent,
+  Search,
+  Lock,
+  Calculator,
+  Lightbulb,
 } from "lucide-react"
 
 interface Goal {
@@ -228,16 +233,16 @@ export function GoalsListClient({ initialGoals, userId, averageSurplus }: Props)
           </div>
           <button
             onClick={() => setShowInfo(!showInfo)}
-            className="text-xs font-semibold goals-surplus-link transition cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold goals-surplus-link transition cursor-pointer self-start sm:self-auto"
           >
-            {showInfo ? "🔒 Sembunyikan Detail & Rumus" : "🔍 Rumus & Transparansi Data"}
+            {showInfo ? <><Lock className="h-3.5 w-3.5" /> Sembunyikan Detail & Rumus</> : <><Search className="h-3.5 w-3.5" /> Rumus & Transparansi Data</>}
           </button>
         </div>
 
         {showInfo && (
           <div className="p-5 rounded-xl goals-formula-container text-xs space-y-4 leading-relaxed">
             <div className="space-y-1.5">
-              <h4 className="font-bold goals-formula-title text-sm">📐 Rumus Perhitungan Target & Proyeksi:</h4>
+              <h4 className="inline-flex items-center gap-1.5 font-bold goals-formula-title text-sm"><Calculator className="h-4 w-4 text-indigo-400" /> Rumus Perhitungan Target & Proyeksi:</h4>
               <ul className="list-disc pl-5 space-y-1 goals-formula-bullets">
                 <li>
                   <span className="goals-formula-highlight font-medium">Sisa Kekurangan</span> = Target Nominal − Dana Terkumpul
@@ -252,7 +257,7 @@ export function GoalsListClient({ initialGoals, userId, averageSurplus }: Props)
             </div>
 
             <div className="space-y-1.5 border-t goals-formula-divider pt-3">
-              <h4 className="font-bold goals-formula-title text-sm">💡 Hubungan dengan Expense Tracker & Aset:</h4>
+              <h4 className="inline-flex items-center gap-1.5 font-bold goals-formula-title text-sm"><Lightbulb className="h-4 w-4 text-amber-400" /> Hubungan dengan Expense Tracker & Aset:</h4>
               <p className="goals-formula-bullets">
                 Jika Anda mencatat alokasi tabungan target (misalnya membeli Reksa Dana Bibit atau Emas) sebagai kategori <strong>&quot;Investasi&quot;</strong> yang bertipe <strong>Pengeluaran (Expense)</strong> di Expense Tracker, maka hal tersebut secara alami akan mengurangi nilai surplus kas bulanan Anda di sistem.
               </p>
@@ -281,7 +286,7 @@ export function GoalsListClient({ initialGoals, userId, averageSurplus }: Props)
       {/* Goals Grid */}
       {goals.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#1e2235] p-16 text-center space-y-4">
-          <div className="text-5xl">🎯</div>
+          <BrandTargetEmptyIcon />
           <div className="space-y-1">
             <p className="text-slate-300 text-sm font-semibold">Belum ada target keuangan aktif</p>
             <p className="text-slate-500 text-xs max-w-sm mx-auto">
@@ -319,7 +324,7 @@ export function GoalsListClient({ initialGoals, userId, averageSurplus }: Props)
             let projectionStatus: "success" | "warning" | "info" = "info"
 
             if (isCompleted) {
-              projectionText = "Target ini telah tercapai! Selamat atas kedisiplinan keuangan Anda! 🎉"
+              projectionText = "Target ini telah tercapai! Selamat atas kedisiplinan keuangan Anda!"
               projectionStatus = "success"
             } else if (averageSurplus > 0) {
               if (averageSurplus >= requiredMonthly) {
