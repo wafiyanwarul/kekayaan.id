@@ -101,7 +101,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="@container space-y-6">
       <DashboardWelcome email={email} />
 
       {/* Wealth Summary */}
@@ -109,14 +109,14 @@ export default function DashboardPage() {
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">
           Total Kekayaan
         </h2>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 @xl:grid-cols-3 @4xl:grid-cols-5 gap-3">
           <StatCard
             label="Total Kekayaan"
             value={<AnimatedCounter value={wealth.totalWealth} formatter="compact" />}
             sub={`${assetCount} aset tercatat`}
             trend="neutral"
             icon={WalletCards}
-            className="col-span-2 md:col-span-1"
+            className="col-span-2 @xl:col-span-1"
           />
           <StatCard
             label="Aset Likuid"
@@ -150,13 +150,13 @@ export default function DashboardPage() {
       </section>
 
       {/* Historical Trend Charts */}
-      <section className="grid md:grid-cols-2 gap-4">
+      <section className="grid grid-cols-1 @4xl:grid-cols-2 gap-4">
         <NetWorthTrendChart />
         <CashFlowBarChart />
       </section>
 
       {/* Current Allocation & Monthly Breakdown */}
-      <section className="grid md:grid-cols-2 gap-4">
+      <section className="grid grid-cols-1 @4xl:grid-cols-2 gap-4">
         <WealthAllocationChart
           liquid={wealth.liquidWealth}
           nonLiquid={wealth.nonLiquidWealth}

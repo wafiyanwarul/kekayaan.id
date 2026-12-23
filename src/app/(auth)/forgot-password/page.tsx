@@ -2,6 +2,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
+import { BrandKeyIcon, BrandMailSentIcon } from "@/components/shared/BrandIllustrations"
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("")
@@ -11,16 +12,46 @@ export default function ForgotPasswordPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
     setError("")
 
     const supabase = createClient()
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?type=recovery&next=/reset-password`,
+    const normalizedEmail = email.trim().toLowerCase()
+
+    // Check if email is registered first
+    const { data: isRegistered } = await supabase.rpc("check_email_registered", {
+      p_email: normalizedEmail,
+    })
+
+    if (isRegistered === false) {
+      setError("Email ini belum terdaftar di kekayaan.id. Silakan daftar akun baru terlebih dahulu.")
+      setLoading(false)
+      return
+    }
+
+    let origin = window.location.origin
+    try {
+      const { getApiBaseUrl } = await import("@/lib/api-client")
+      const nativeBase = await getApiBaseUrl()
+      if (nativeBase) origin = nativeBase
+    } catch {
+      // Web fallback
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: `${origin}/auth/callback?type=recovery&next=/reset-password`,
     })
 
     if (error) {
-      setError(error.message)
+      const msg = error.message.toLowerCase()
+      if (msg.includes("rate limit") || msg.includes("error sending recovery email")) {
+        setError(
+          "Gagal mengirim email reset (batas pengiriman email Supabase sedang penuh atau URL callback belum diizinkan). Tunggu beberapa menit, atau masuk dengan Google jika akunmu terdaftar via Google."
+        )
+      } else {
+        setError(error.message)
+      }
       setLoading(false)
       return
     }
@@ -33,8 +64,8 @@ export default function ForgotPasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f1117] px-4">
         <div className="w-full max-w-sm text-center space-y-5">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 mb-2">
-            <span className="text-3xl">📬</span>
+          <div className="inline-flex items-center justify-center mb-2">
+            <BrandMailSentIcon className="w-16 h-16" />
           </div>
           <div className="space-y-2">
             <h2 className="text-xl font-bold text-white">Cek email kamu!</h2>
@@ -49,7 +80,7 @@ export default function ForgotPasswordPage() {
             Tidak ada email? Cek folder Spam atau{" "}
             <button
               onClick={() => { setSent(false) }}
-              className="text-indigo-400 hover:text-indigo-300 underline underline-offset-2"
+              className="text-indigo-400 hover:text-indigo-300 underline underline-offset-2 cursor-pointer"
             >
               kirim ulang
             </button>
@@ -70,8 +101,8 @@ export default function ForgotPasswordPage() {
       <div className="w-full max-w-sm space-y-6">
         {/* Header */}
         <div className="text-center space-y-1">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-500/30 mb-3">
-            <span className="text-2xl">🔑</span>
+          <div className="inline-flex items-center justify-center mb-3">
+            <BrandKeyIcon className="w-12 h-12" />
           </div>
           <h1 className="text-2xl font-bold text-white">Lupa Password?</h1>
           <p className="text-sm text-slate-400">
@@ -94,7 +125,7 @@ export default function ForgotPasswordPage() {
           </div>
 
           {error && (
-            <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2.5">
+            <div className="text-sm leading-relaxed text-red-200/90 bg-red-500/10 border border-red-500/25 rounded-xl p-4">
               {error}
             </div>
           )}
@@ -102,7 +133,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition"
+            className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition cursor-pointer"
           >
             {loading ? "Mengirim..." : "Kirim Link Reset"}
           </button>

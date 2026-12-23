@@ -370,5 +370,30 @@ export async function exportCashflowPdf(
   }
 
   const fileName = `laporan-keuangan_${selectedStart.toISOString().slice(0, 10)}_${selectedEnd.toISOString().slice(0, 10)}.pdf`
+
+  try {
+    const { Capacitor } = await import("@capacitor/core")
+    if (Capacitor.isNativePlatform()) {
+      const { Filesystem, Directory } = await import("@capacitor/filesystem")
+      const { Share } = await import("@capacitor/share")
+      const dataUri = doc.output("datauristring")
+      const base64Data = dataUri.split(",")[1]
+      const savedFile = await Filesystem.writeFile({
+        path: fileName,
+        data: base64Data,
+        directory: Directory.Cache,
+      })
+      await Share.share({
+        title: "Laporan Keuangan — kekayaan.id",
+        text: `Laporan Arus Kas (${label})`,
+        url: savedFile.uri,
+        dialogTitle: "Simpan atau Bagikan Laporan PDF",
+      })
+      return
+    }
+  } catch (err) {
+    console.warn("Native PDF share fallback to browser download:", err)
+  }
+
   doc.save(fileName)
 }

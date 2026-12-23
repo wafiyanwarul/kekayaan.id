@@ -94,12 +94,17 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
   const [error, setError] = useState("")
+  const [deletedNotice, setDeletedNotice] = useState(false)
   const [loading, setLoading] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null)
 
   useEffect(() => {
     const completed = localStorage.getItem("kekayaan-id-onboarding-completed")
     setShowOnboarding(completed !== "true")
+    const params = new URLSearchParams(window.location.search)
+    if (params.get("deleted") === "1") {
+      setDeletedNotice(true)
+    }
   }, [])
 
   if (showOnboarding === null) {
@@ -181,6 +186,24 @@ export default function LoginPage() {
       setLoading(false)
       return
     }
+
+    try {
+      const { Capacitor } = await import("@capacitor/core")
+      if (Capacitor.isNativePlatform()) {
+        const { getApiBaseUrl } = await import("@/lib/api-client")
+        const { Browser } = await import("@capacitor/browser")
+        const baseUrl = await getApiBaseUrl()
+        const redirectUri = `${baseUrl}/api/auth/callback/google`
+        const scope = "openid email profile"
+        const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(scope)}&state=mobile_native&access_type=offline&prompt=consent`
+        await Browser.open({ url: googleAuthUrl })
+        setLoading(false)
+        return
+      }
+    } catch {
+      // Fallback to standard web redirect
+    }
+
     const redirectUri = `${window.location.origin}/api/auth/callback/google`
     const scope = "openid email profile"
     const responseType = "code"
@@ -214,6 +237,12 @@ export default function LoginPage() {
             <h1 className="text-xl lg:text-2xl font-bold text-white tracking-tight">Masuk ke akun kamu</h1>
             <p className="text-xs lg:text-sm text-slate-400">Pantau kekayaan & raih tujuan finansialmu.</p>
           </div>
+
+          {deletedNotice && (
+            <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+              Akun dan seluruh data kamu telah dihapus secara permanen.
+            </div>
+          )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             {/* Email */}
@@ -290,7 +319,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30"
+              className="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 cursor-pointer"
             >
               {loading ? "Masuk..." : "Masuk"}
             </button>

@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
+import { authenticateApiRequest, getCorsHeaders, handleCorsPreflight } from "@/lib/supabase/api-auth"
 import { parseBCAStatement, parseBCAFlatLines } from "@/features/finance/parsers/bca-parser"
 import type { ParsedTransaction, SupportedBank } from "@/features/finance/types"
 
 // Force Node.js runtime for buffer/file processing (required for unpdf)
 export const runtime = "nodejs"
+
+export function OPTIONS(request: Request) {
+  return handleCorsPreflight(request)
+}
 
 // --- Constants ---
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  // 10 MB
@@ -117,6 +121,14 @@ function suggestCategoryLocal(title: string): string | null {
 }
 
 /**
+ * Masks long numeric identifiers (bank account numbers, phone numbers, ref codes)
+ * before sending unmatched transaction descriptions to external AI.
+ */
+function sanitizeDescriptionForAI(desc: string): string {
+  return desc.replace(/\b\d{6,}\b/g, "[NUM]")
+}
+
+/**
  * Use Groq AI to suggest categories for transactions that couldn't be
  * matched locally. Groups all unmatched descriptions into a single API call
  * to minimise token usage.
@@ -138,7 +150,7 @@ async function suggestCategoriesWithGroq(
     const groq = new Groq({ apiKey })
 
     const prompt = unmatched
-      .map((t, idx) => `${idx + 1}. ID:${t.id} DESC:"${t.title}" TYPE:${t.type}`)
+      .map((t, idx) => `${idx + 1}. ID:${t.id} DESC:"${sanitizeDescriptionForAI(t.title)}" TYPE:${t.type}`)
       .join("\n")
 
     const completion = await groq.chat.completions.create({
@@ -217,17 +229,15 @@ ATURAN PENTING:
  *   - API key server-side only
  */
 export async function POST(req: NextRequest) {
-  // --- 1. Auth check ---
-  const supabase = await createClient()
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser()
+  const corsHeaders = getCorsHeaders(req)
+
+  // --- 1. Auth check (supports both web cookies and native Bearer token) ---
+  const { supabase, user, error: authError } = await authenticateApiRequest(req)
 
   if (authError || !user) {
     return NextResponse.json(
       { error: "Unauthorized. Silakan login terlebih dahulu." },
-      { status: 401 }
+      { status: 401, headers: corsHeaders }
     )
   }
 
@@ -246,7 +256,7 @@ export async function POST(req: NextRequest) {
     console.error("[mutasi/extract] Usage query error:", usageError)
     return NextResponse.json(
       { error: "Gagal memeriksa kuota. Coba lagi." },
-      { status: 500 }
+      { status: 500, headers: corsHeaders }
     )
   }
 
@@ -263,6 +273,7 @@ export async function POST(req: NextRequest) {
       {
         status: 429,
         headers: {
+          ...corsHeaders,
           "Retry-After": "86400",
           "X-RateLimit-Limit": String(DAILY_LIMIT),
           "X-RateLimit-Remaining": "0",
@@ -278,7 +289,7 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json(
       { error: "Request tidak valid. Gunakan multipart/form-data." },
-      { status: 400 }
+      { status: 400, headers: corsHeaders }
     )
   }
 
@@ -289,28 +300,28 @@ export async function POST(req: NextRequest) {
   if (!file || !(file instanceof File)) {
     return NextResponse.json(
       { error: "Field 'file' wajib ada dan harus berupa file PDF." },
-      { status: 400 }
+      { status: 400, headers: corsHeaders }
     )
   }
 
   if (!ALLOWED_MIME_TYPES.includes(file.type)) {
     return NextResponse.json(
       { error: `Tipe file tidak didukung: ${file.type}. Hanya PDF yang diterima.` },
-      { status: 400 }
+      { status: 400, headers: corsHeaders }
     )
   }
 
   if (file.size > MAX_FILE_SIZE_BYTES) {
     return NextResponse.json(
       { error: `Ukuran file terlalu besar (${(file.size / 1024 / 1024).toFixed(1)} MB). Maksimum 10 MB.` },
-      { status: 400 }
+      { status: 400, headers: corsHeaders }
     )
   }
 
   if (!bank || !SUPPORTED_BANKS.includes(bank)) {
     return NextResponse.json(
       { error: `Bank '${bank}' belum didukung. Bank yang tersedia: ${SUPPORTED_BANKS.join(", ")}.` },
-      { status: 400 }
+      { status: 400, headers: corsHeaders }
     )
   }
 
@@ -332,7 +343,7 @@ export async function POST(req: NextRequest) {
     if (!text || text.trim().length < 10) {
       return NextResponse.json(
         { error: "PDF tidak dapat dibaca atau tidak mengandung teks. Pastikan file bukan hasil scan." },
-        { status: 422 }
+        { status: 422, headers: corsHeaders }
       )
     }
 
@@ -348,27 +359,31 @@ export async function POST(req: NextRequest) {
     }
 
     if (transactions.length === 0) {
-      // Return more of the raw text so we can debug the actual format
+      const isDev = process.env.NODE_ENV !== "production"
       const lineCount = text.split("\n").length
       return NextResponse.json(
         {
           error: "Tidak ditemukan transaksi dalam file ini. Pastikan ini adalah mutasi rekening BCA yang valid.",
-          debug: {
-            pages: pagesCount,
-            total_chars: text.length,
-            total_lines: lineCount,
-            raw_preview: text.slice(0, 2000),
-            lines_preview: text.split("\n").slice(0, 50),
-          },
+          ...(isDev
+            ? {
+                debug: {
+                  pages: pagesCount,
+                  total_chars: text.length,
+                  total_lines: lineCount,
+                  raw_preview: text.slice(0, 2000),
+                  lines_preview: text.split("\n").slice(0, 50),
+                },
+              }
+            : {}),
         },
-        { status: 422 }
+        { status: 422, headers: corsHeaders }
       )
     }
   } catch (err) {
     console.error("[mutasi/extract] PDF parsing error:", err)
     return NextResponse.json(
       { error: "Gagal memproses file PDF. Pastikan file tidak rusak atau terproteksi kata sandi." },
-      { status: 500 }
+      { status: 500, headers: corsHeaders }
     )
   }
 
@@ -411,6 +426,7 @@ export async function POST(req: NextRequest) {
     },
     {
       headers: {
+        ...corsHeaders,
         "Content-Type": "application/json",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",

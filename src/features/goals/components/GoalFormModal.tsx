@@ -24,12 +24,12 @@ interface Props {
 }
 
 export const GOAL_TYPES = [
-  { value: "savings",       label: "Tabungan 💰" },
-  { value: "investment",    label: "Investasi 📈" },
-  { value: "purchase",      label: "Pembelian Barang 🛒" },
-  { value: "debt_reduction",label: "Pelunasan Utang 💳" },
-  { value: "travel",        label: "Liburan & Travel ✈️" },
-  { value: "other",         label: "Lainnya 🎯" },
+  { value: "savings",       label: "Tabungan" },
+  { value: "investment",    label: "Investasi" },
+  { value: "purchase",      label: "Pembelian Barang" },
+  { value: "debt_reduction",label: "Pelunasan Utang" },
+  { value: "travel",        label: "Liburan & Travel" },
+  { value: "other",         label: "Lainnya" },
 ]
 
 export function GoalFormModal({ userId, goal, onClose, onSaved }: Props) {

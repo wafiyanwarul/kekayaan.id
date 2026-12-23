@@ -1,10 +1,10 @@
 "use client"
-import { usePathname } from "next/navigation"
-import { useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
-import { Languages, LogOut, Moon, Sun } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
+import { Check, ChevronDown, Languages, LogOut, Moon, Sun } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useAppPreferences, type AppLanguage } from "@/components/providers/AppPreferencesProvider"
+import { cn } from "@/lib/utils"
 
 const titleKeys: Record<string, Parameters<ReturnType<typeof useAppPreferences>["t"]>[0]> = {
   "/dashboard": "nav.dashboard",
@@ -13,6 +13,12 @@ const titleKeys: Record<string, Parameters<ReturnType<typeof useAppPreferences>[
   "/finance": "nav.finance",
   "/settings": "nav.settings",
 }
+
+const LANGUAGE_OPTIONS: Array<{ value: AppLanguage; short: string; label: string }> = [
+  { value: "id", short: "ID", label: "Indonesia" },
+  { value: "en", short: "EN", label: "English" },
+  { value: "ja", short: "日本語", label: "日本語" },
+]
 
 function getTodayLabel(language: AppLanguage) {
   const locale = language === "ja" ? "ja-JP" : language === "en" ? "en-US" : "id-ID"
@@ -32,10 +38,29 @@ export function TopBar() {
   const base = "/" + pathname.split("/")[1]
   const [todayLabel, setTodayLabel] = useState("")
   const [loggingOut, setLoggingOut] = useState(false)
+  const [langOpen, setLangOpen] = useState(false)
+  const langRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setTodayLabel(getTodayLabel(language))
   }, [language])
+
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangOpen(false)
+      }
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === "Escape") setLangOpen(false)
+    }
+    document.addEventListener("mousedown", handleOutside)
+    document.addEventListener("keydown", handleEsc)
+    return () => {
+      document.removeEventListener("mousedown", handleOutside)
+      document.removeEventListener("keydown", handleEsc)
+    }
+  }, [])
 
   async function handleLogout() {
     setLoggingOut(true)
@@ -44,6 +69,8 @@ export function TopBar() {
     router.push("/login")
     router.refresh()
   }
+
+  const currentLang = LANGUAGE_OPTIONS.find((l) => l.value === language) ?? LANGUAGE_OPTIONS[0]
 
   return (
     <header className="border-b bg-card px-4 md:px-6 py-4 flex items-center justify-between gap-4">
@@ -64,19 +91,56 @@ export function TopBar() {
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
 
-        <label className="relative inline-flex items-center">
-          <Languages className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground" />
-          <select
-            value={language}
-            onChange={(event) => setLanguage(event.target.value as AppLanguage)}
-            className="h-9 rounded-lg border border-[#1e2235] bg-card pl-9 pr-8 text-xs font-semibold text-foreground outline-none transition hover:bg-white/5 cursor-pointer"
+        {/* Custom Language Dropdown */}
+        <div ref={langRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setLangOpen((v) => !v)}
+            aria-haspopup="listbox"
+            aria-expanded={langOpen}
             title={t("topbar.language")}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#1e2235] bg-card px-3 text-xs font-semibold text-foreground transition hover:bg-white/5 cursor-pointer"
           >
-            <option value="id">ID</option>
-            <option value="en">EN</option>
-            <option value="ja">日本語</option>
-          </select>
-        </label>
+            <Languages className="h-4 w-4 text-muted-foreground" />
+            <span>{currentLang.short}</span>
+            <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform duration-150", langOpen && "rotate-180")} />
+          </button>
+
+          {langOpen && (
+            <div
+              role="listbox"
+              className="absolute right-0 z-[70] mt-1.5 w-40 overflow-hidden rounded-xl border border-[#1e2235] bg-[#131622] p-1 shadow-2xl"
+            >
+              {LANGUAGE_OPTIONS.map((opt) => {
+                const active = opt.value === language
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    onClick={() => {
+                      setLanguage(opt.value)
+                      setLangOpen(false)
+                    }}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition cursor-pointer",
+                      active
+                        ? "bg-indigo-600/20 text-indigo-300 font-semibold"
+                        : "text-slate-300 hover:bg-white/5 hover:text-white"
+                    )}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-7 text-left font-bold text-[11px] opacity-80">{opt.short}</span>
+                      <span>{opt.label}</span>
+                    </span>
+                    {active && <Check className="h-3.5 w-3.5 text-indigo-400 shrink-0" />}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
 
         <span className="hidden text-xs text-muted-foreground lg:inline">{todayLabel}</span>
 
@@ -86,7 +150,6 @@ export function TopBar() {
           disabled={loggingOut}
           className="inline-flex h-9 items-center gap-2 rounded-lg border border-red-500/30 dark:border-red-500/20 px-3 text-xs font-semibold text-red-600 dark:text-red-300 transition hover:bg-red-500/10 dark:hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-100 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-
           <LogOut className="h-4 w-4" />
           <span className="hidden sm:inline">{loggingOut ? "..." : t("topbar.logout")}</span>
         </button>

@@ -27,15 +27,43 @@ export function MobileNativeProvider({ children }: { children: React.ReactNode }
       try {
         // Handle incoming deep links (e.g. email verification, Google OAuth, reset password recovery links)
         const { App } = await import("@capacitor/app")
-        App.addListener("appUrlOpen", (data) => {
+        App.addListener("appUrlOpen", async (data) => {
           console.log("App opened with deep link URL:", data.url)
-          
+
           try {
             // Support formats like "com.kekayaan.app://auth/callback?..." or "kekayaan://dashboard"
-            const urlString = data.url.replace("com.kekayaan.app://", "http://localhost/").replace("kekayaan://", "http://localhost/")
+            const urlString = data.url
+              .replace("com.kekayaan.app://", "http://localhost/")
+              .replace("kekayaan://", "http://localhost/")
             const parsedUrl = new URL(urlString)
+
+            // Close in-app browser if it was opened for OAuth
+            try {
+              const { Browser } = await import("@capacitor/browser")
+              await Browser.close()
+            } catch {
+              // Ignore if no browser tab is open
+            }
+
+            // Handle OAuth session tokens passed via deep link
+            const accessToken = parsedUrl.searchParams.get("access_token")
+            const refreshToken = parsedUrl.searchParams.get("refresh_token")
+            if (accessToken && refreshToken) {
+              const { createClient } = await import("@/lib/supabase/client")
+              const supabase = createClient()
+              const { error } = await supabase.auth.setSession({
+                access_token: accessToken,
+                refresh_token: refreshToken,
+              })
+              if (!error) {
+                router.replace("/dashboard")
+                return
+              }
+              router.replace("/login?error=supabase_signin_error")
+              return
+            }
+
             const relativePath = parsedUrl.pathname + parsedUrl.search
-            
             console.log("Redirecting deep link to internal route:", relativePath)
             router.push(relativePath)
           } catch (urlError) {

@@ -6,6 +6,8 @@ import { getSupabaseConfig } from "@/lib/supabase/env"
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get("code")
+  const state = requestUrl.searchParams.get("state")
+  const isMobileNative = state === "mobile_native"
   
   if (!code) {
     return NextResponse.redirect(new URL("/login?error=missing_code", requestUrl.origin))
@@ -65,14 +67,24 @@ export async function GET(request: Request) {
       },
     })
 
-    const { error: signInError } = await supabase.auth.signInWithIdToken({
+    const { data: signInData, error: signInError } = await supabase.auth.signInWithIdToken({
       provider: "google",
       token: idToken,
     })
 
     if (signInError) {
       console.error("Supabase sign in with ID token error:", signInError)
+      if (isMobileNative) {
+        return NextResponse.redirect("com.kekayaan.app://auth/callback?error=supabase_signin_error")
+      }
       return NextResponse.redirect(new URL("/login?error=supabase_signin_error", requestUrl.origin))
+    }
+
+    if (isMobileNative && signInData.session) {
+      const deepLink = new URL("com.kekayaan.app://auth/callback")
+      deepLink.searchParams.set("access_token", signInData.session.access_token)
+      deepLink.searchParams.set("refresh_token", signInData.session.refresh_token)
+      return NextResponse.redirect(deepLink.toString())
     }
 
     // Success -> redirect to dashboard

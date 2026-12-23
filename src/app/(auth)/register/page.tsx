@@ -47,7 +47,7 @@ function HeroIllustration() {
       {/* Goal progress card - floating right */}
       <g className="animate-bounce" style={{ animationDuration: '5s' }}>
         <rect x="310" y="80" width="140" height="70" rx="12" fill="#181d30" stroke="#2a3150" strokeWidth="1" />
-        <text x="325" y="100" fill="#94a3b8" fontSize="8" fontFamily="system-ui">🎯 Goal: MacBook Pro</text>
+        <text x="325" y="100" fill="#94a3b8" fontSize="8" fontFamily="system-ui">Goal: MacBook Pro</text>
         <rect x="325" y="110" width="110" height="6" rx="3" fill="#1e2440" />
         <rect x="325" y="110" width="77" height="6" rx="3" fill="#6366f1" />
         <text x="325" y="132" fill="#a5b4fc" fontSize="10" fontWeight="600" fontFamily="system-ui">70% tercapai</text>
@@ -57,7 +57,7 @@ function HeroIllustration() {
       {/* Notification card - floating left */}
       <g className="animate-bounce" style={{ animationDuration: '4s', animationDelay: '1.5s' }}>
         <rect x="30" y="160" width="120" height="55" rx="12" fill="#181d30" stroke="#2a3150" strokeWidth="1" />
-        <text x="45" y="180" fill="#94a3b8" fontSize="8" fontFamily="system-ui">📊 Pengeluaran</text>
+        <text x="45" y="180" fill="#94a3b8" fontSize="8" fontFamily="system-ui">Pengeluaran</text>
         <text x="45" y="198" fill="#f87171" fontSize="13" fontWeight="700" fontFamily="system-ui">- Rp 2,4 jt</text>
         <text x="45" y="210" fill="#64748b" fontSize="7" fontFamily="system-ui">Minggu ini</text>
       </g>
@@ -106,6 +106,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false)
   const [loading, setLoading] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null)
   const [showPrivacyModal, setShowPrivacyModal] = useState(false)
@@ -133,24 +134,56 @@ export default function RegisterPage() {
 
     setLoading(true)
     setError("")
+    setAlreadyRegistered(false)
+    const normalizedEmail = email.trim().toLowerCase()
     const supabase = createClient()
-    const { error } = await supabase.auth.signUp({ email, password })
-    if (error) {
-      const isRateLimited =
-        error.status === 429 ||
-        error.message.toLowerCase().includes("rate limit")
 
-      setError(
-        isRateLimited
-          ? "Limit email konfirmasi Supabase sedang habis. Tunggu sekitar 1 jam, atau matikan email confirmation saat development."
-          : error.message
-      )
+    // Check if email already exists before calling signUp (prevents silent fake-success without OTP)
+    const { data: isRegistered } = await supabase.rpc("check_email_registered", {
+      p_email: normalizedEmail,
+    })
+
+    if (isRegistered === true) {
+      setAlreadyRegistered(true)
+      setError("Email ini sudah terdaftar di kekayaan.id. Silakan langsung masuk ke akun kamu.")
+      setLoading(false)
+      return
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: normalizedEmail,
+      password,
+    })
+
+    if (error) {
+      const msgLower = error.message.toLowerCase()
+      const isDuplicate = msgLower.includes("already registered") || msgLower.includes("user already exists")
+      const isRateLimited = error.status === 429 || msgLower.includes("rate limit")
+
+      if (isDuplicate) {
+        setAlreadyRegistered(true)
+        setError("Email ini sudah terdaftar di kekayaan.id. Silakan langsung masuk ke akun kamu.")
+      } else {
+        setError(
+          isRateLimited
+            ? "Limit email konfirmasi Supabase sedang habis. Tunggu sekitar 1 jam, atau matikan email confirmation saat development."
+            : error.message
+        )
+      }
+      setLoading(false)
+      return
+    }
+
+    // Fallback check: Supabase returns an empty identities array when email already exists
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setAlreadyRegistered(true)
+      setError("Email ini sudah terdaftar di kekayaan.id. Silakan langsung masuk ke akun kamu.")
       setLoading(false)
       return
     }
 
     // Redirect to Verify OTP page
-    window.location.href = `/verify-otp?email=${encodeURIComponent(email)}`
+    window.location.href = `/verify-otp?email=${encodeURIComponent(normalizedEmail)}`
   }
 
   async function handleGoogleLogin() {
@@ -162,6 +195,24 @@ export default function RegisterPage() {
       setLoading(false)
       return
     }
+
+    try {
+      const { Capacitor } = await import("@capacitor/core")
+      if (Capacitor.isNativePlatform()) {
+        const { getApiBaseUrl } = await import("@/lib/api-client")
+        const { Browser } = await import("@capacitor/browser")
+        const baseUrl = await getApiBaseUrl()
+        const redirectUri = `${baseUrl}/api/auth/callback/google`
+        const scope = "openid email profile"
+        const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${encodeURIComponent(scope)}&state=mobile_native&access_type=offline&prompt=consent`
+        await Browser.open({ url: googleAuthUrl })
+        setLoading(false)
+        return
+      }
+    } catch {
+      // Fallback to standard web redirect
+    }
+
     const redirectUri = `${window.location.origin}/api/auth/callback/google`
     const scope = "openid email profile"
     const responseType = "code"
@@ -260,8 +311,23 @@ export default function RegisterPage() {
 
             {/* Error */}
             {error && (
-              <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-2.5">
-                {error}
+              <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-4 space-y-3">
+                <div className="space-y-1">
+                  {alreadyRegistered && (
+                    <p className="text-xs font-semibold uppercase tracking-wider text-red-300">
+                      Akun Sudah Terdaftar
+                    </p>
+                  )}
+                  <p className="text-sm leading-relaxed text-red-200/90">{error}</p>
+                </div>
+                {alreadyRegistered && (
+                  <Link
+                    href="/login"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/25 hover:text-white cursor-pointer"
+                  >
+                    Masuk ke Akun Sekarang &rarr;
+                  </Link>
+                )}
               </div>
             )}
 
@@ -269,7 +335,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30"
+              className="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 cursor-pointer"
             >
               {loading ? "Mendaftar..." : "Daftar Sekarang"}
             </button>

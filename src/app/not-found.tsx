@@ -1,6 +1,8 @@
 "use client"
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import { Home } from "lucide-react"
+import { BrandCompassIcon } from "@/components/shared/BrandIllustrations"
 
 export default function NotFound() {
   const [dots, setDots] = useState("")
@@ -27,7 +29,9 @@ export default function NotFound() {
         </div>
 
         {/* Icon */}
-        <div className="text-5xl animate-bounce">🔍</div>
+        <div className="flex justify-center animate-bounce">
+          <BrandCompassIcon />
+        </div>
 
         {/* Text */}
         <div className="space-y-2">
@@ -40,15 +44,16 @@ export default function NotFound() {
         {/* Fun financial quote */}
         <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl px-5 py-4">
           <p className="text-indigo-300 text-sm italic">
-            "Diversifikasi portofolio itu penting, tapi jangan sampai nyasar ke halaman yang salah juga." 😄
+            &ldquo;Diversifikasi portofolio itu penting, tapi jangan sampai nyasar ke halaman yang salah juga.&rdquo;
           </p>
         </div>
 
         {/* Actions */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href="/dashboard"
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg transition text-sm">
-            🏠 Ke Dashboard
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg transition text-sm">
+            <Home className="h-4 w-4" />
+            Ke Dashboard
           </Link>
           <button onClick={() => window.history.back()}
             className="px-6 py-2.5 bg-[#1a1d2e] hover:bg-[#1e2235] border border-[#1e2235] text-slate-300 font-semibold rounded-lg transition text-sm">

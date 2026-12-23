@@ -2,19 +2,26 @@
 
 import { useMemo, useState, useEffect } from "react"
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
   BarChart3,
+  Building2,
+  Bus,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   FileText,
+  Lock,
   Pencil,
   Percent,
   PiggyBank,
   Plus,
   Search,
   Trash2,
+  TrendingDown,
+  TrendingUp,
+  Utensils,
   WalletCards,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -295,40 +302,42 @@ export function FinanceClient({ cycle, initialCategories, initialTransactions, u
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        {/* Period Selector */}
-        <div className="flex flex-col gap-1.5">
-          <p className="text-xs text-muted-foreground">Siklus ditampilkan</p>
-          <div className="relative flex items-center gap-1.5">
-            {/* Prev button */}
-            <button
-              type="button"
-              disabled={selectedCycleIndex >= availableCycles.length - 1}
-              onClick={() => {
-                setSelectedCycleIndex((i) => Math.min(i + 1, availableCycles.length - 1))
-                setShowCycleDropdown(false)
-              }}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e2235] bg-[#0f1117] text-slate-400 transition hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
-              title="Siklus sebelumnya"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-
-            {/* Cycle dropdown button */}
-            <div className="relative">
+      {/* Sticky Cycle & Quick Actions Bar (Desktop & Mobile) */}
+      <div className="sticky -top-4 md:-top-6 z-30 -mx-4 md:-mx-6 -mt-4 md:-mt-6 px-4 md:px-6 py-3 bg-[#f4f6f9]/95 dark:bg-[#0f1117]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-[#1e2235]/80 transition-colors">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Period Selector */}
+          <div className="flex flex-col gap-1">
+            <p className="text-[11px] font-medium text-muted-foreground">Siklus ditampilkan</p>
+            <div className="relative flex items-center gap-1.5">
+              {/* Prev button */}
               <button
                 type="button"
-                onClick={() => setShowCycleDropdown((v) => !v)}
-                className="flex items-center gap-2 rounded-lg border border-[#1e2235] bg-[#0f1117] px-3 py-1.5 text-sm font-semibold text-white transition hover:border-indigo-500/40 hover:bg-indigo-500/10 cursor-pointer"
+                disabled={selectedCycleIndex >= availableCycles.length - 1}
+                onClick={() => {
+                  setSelectedCycleIndex((i) => Math.min(i + 1, availableCycles.length - 1))
+                  setShowCycleDropdown(false)
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-[#1e2235] bg-white dark:bg-[#151829] text-slate-600 dark:text-slate-300 transition hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+                title="Siklus sebelumnya"
               >
-                <span>{cycleLabel}</span>
-                {isCurrentCycle && (
-                  <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-300">
-                    Aktif
-                  </span>
-                )}
-                <ChevronDown className={cn("h-3.5 w-3.5 text-slate-400 transition-transform", showCycleDropdown && "rotate-180")} />
+                <ChevronLeft className="h-4 w-4" />
               </button>
+
+              {/* Cycle dropdown button */}
+              <div className="relative flex-1 sm:flex-initial">
+                <button
+                  type="button"
+                  onClick={() => setShowCycleDropdown((v) => !v)}
+                  className="flex w-full sm:w-auto items-center justify-between sm:justify-start gap-2 rounded-lg border border-slate-200 dark:border-[#1e2235] bg-white dark:bg-[#151829] px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 dark:text-white transition hover:border-indigo-500/40 hover:bg-indigo-500/10 cursor-pointer"
+                >
+                  <span className="truncate">{cycleLabel}</span>
+                  {isCurrentCycle && (
+                    <span className="rounded-full bg-indigo-500/15 dark:bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 shrink-0">
+                      Aktif
+                    </span>
+                  )}
+                  <ChevronDown className={cn("h-3.5 w-3.5 text-slate-500 dark:text-slate-400 transition-transform shrink-0", showCycleDropdown && "rotate-180")} />
+                </button>
 
               {showCycleDropdown && (
                 <>
@@ -405,7 +414,7 @@ export function FinanceClient({ cycle, initialCategories, initialTransactions, u
                 setSelectedCycleIndex((i) => Math.max(i - 1, 0))
                 setShowCycleDropdown(false)
               }}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1e2235] bg-[#0f1117] text-slate-400 transition hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-[#1e2235] bg-white dark:bg-[#151829] text-slate-600 dark:text-slate-300 transition hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
               title="Siklus berikutnya"
             >
               <ChevronRight className="h-4 w-4" />
@@ -413,7 +422,7 @@ export function FinanceClient({ cycle, initialCategories, initialTransactions, u
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 w-full sm:flex sm:w-auto">
+        <div className="grid grid-cols-3 gap-2 w-full lg:flex lg:w-auto">
           <PdfExportModal
             transactions={transactions}
             cycle={cycle}
@@ -422,7 +431,7 @@ export function FinanceClient({ cycle, initialCategories, initialTransactions, u
           <button
             type="button"
             onClick={() => setShowMutasiModal(true)}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium text-indigo-300 transition hover:bg-indigo-500/15 hover:text-indigo-200 active:scale-95 duration-200 cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium text-indigo-700 dark:text-indigo-300 transition hover:bg-indigo-500/15 hover:text-indigo-900 dark:hover:text-indigo-200 active:scale-95 duration-200 cursor-pointer"
           >
             <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
             Import Mutasi
@@ -435,6 +444,7 @@ export function FinanceClient({ cycle, initialCategories, initialTransactions, u
             <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
             Transaksi
           </button>
+        </div>
         </div>
       </div>
 
@@ -573,16 +583,16 @@ export function FinanceClient({ cycle, initialCategories, initialTransactions, u
           </div>
           <p className="text-[13px] finance-mutasi-subtitle mb-4">Import otomatis dari PDF mutasi rekening bank</p>
           <div className="mb-4 flex flex-wrap gap-1.5">
-            <span className="rounded-md border border-[#1e2235] bg-[#1a1d2e] px-2.5 py-1 text-[11px] font-semibold text-slate-300">🏦 BCA</span>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#1e2235] bg-[#1a1d2e] px-2.5 py-1 text-[11px] font-semibold text-slate-300"><Building2 className="h-3 w-3 text-indigo-400" /> BCA</span>
             <span className="rounded-md border border-dashed border-[#2a2f45] px-2.5 py-1 text-[11px] text-slate-600">+ bank lain segera</span>
           </div>
           <div className="mb-3 rounded-lg border px-3 py-2 finance-mutasi-security">
-            <p className="text-[11px] finance-mutasi-security-text">🔒 File tidak disimpan — diproses di memory server saja</p>
+            <p className="inline-flex items-center gap-1.5 text-[11px] finance-mutasi-security-text"><Lock className="h-3 w-3 shrink-0" /> File tidak disimpan — diproses di memory server saja</p>
           </div>
           {remainingQuota === 0 && (
             <div className="mb-3 rounded-lg border border-rose-500/20 bg-rose-500/5 px-3 py-2">
-              <p className="text-[10.5px] leading-relaxed text-rose-400">
-                ⚠️ Batas ekstraksi harian telah tercapai. Kuota Anda akan di-reset besok.
+              <p className="inline-flex items-center gap-1.5 text-[10.5px] leading-relaxed text-rose-400">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Batas ekstraksi harian telah tercapai. Kuota Anda akan di-reset besok.
               </p>
             </div>
           )}
@@ -823,13 +833,13 @@ function DailyEssentialCard({
   const items = [
     {
       avg: avgMakanan,
-      // Orange: warm, food/energy-like, travel-inspired coral — not AI
-      borderColor: "border-orange-500/40",
-      color: "bg-orange-500",
-      colorBg: "bg-orange-500/15",
-      colorText: "text-orange-400",
-      colorTextMuted: "text-orange-500/70",
-      emoji: "🍽️",
+      // Soft Warm Amber: refined, editorial fintech tone (non-neon)
+      borderColor: "border-amber-500/25",
+      color: "bg-amber-500/80",
+      colorBg: "bg-amber-500/[0.08]",
+      colorText: "text-amber-700 dark:text-amber-300",
+      colorTextMuted: "text-amber-600/70 dark:text-amber-400/70",
+      icon: Utensils,
       label: "Makanan",
       pct: makananPct,
       total: makanan,
@@ -837,13 +847,13 @@ function DailyEssentialCard({
     },
     {
       avg: avgTransportasi,
-      // Sky blue: premium travel/motion inspired — not flat corporate blue
-      borderColor: "border-sky-400/40",
-      color: "bg-sky-500",
-      colorBg: "bg-sky-500/15",
-      colorText: "text-sky-400",
-      colorTextMuted: "text-sky-500/70",
-      emoji: "🚌",
+      // Soft Steel Indigo: cohesive with kekayaan.id palette
+      borderColor: "border-indigo-500/25",
+      color: "bg-indigo-400/85",
+      colorBg: "bg-indigo-500/[0.08]",
+      colorText: "text-indigo-700 dark:text-indigo-300",
+      colorTextMuted: "text-indigo-600/70 dark:text-indigo-400/70",
+      icon: Bus,
       label: "Transportasi",
       pct: transportasiPct,
       total: transportasi,
@@ -857,7 +867,7 @@ function DailyEssentialCard({
       <div className="mb-5 flex items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="text-base">📊</span>
+            <BarChart3 className="h-4 w-4 text-indigo-400" />
             <h3 className="text-sm font-bold uppercase tracking-wider text-white">Pengeluaran Harian Pokok</h3>
           </div>
           <p className="text-[13px] font-medium text-slate-400">
@@ -872,31 +882,35 @@ function DailyEssentialCard({
       {hasData ? (
         <>
           {/* Segmented progress bar */}
-          <div className="mb-1 flex h-3 overflow-hidden rounded-full bg-[#0f1117]">
+          <div className="mb-1.5 flex h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-[#0f1117]">
             <div
-              className="h-full bg-orange-500 transition-all duration-500"
+              className="h-full bg-amber-500/85 transition-all duration-500"
               style={{ width: `${makananPct}%` }}
             />
             <div
-              className="h-full bg-sky-500 transition-all duration-500"
+              className="h-full bg-indigo-400/90 transition-all duration-500"
               style={{ width: `${transportasiPct}%` }}
             />
           </div>
           <div className="mb-5 flex justify-between text-[11px] text-slate-500">
-            <span>🍽️ {makananPct.toFixed(0)}% Makanan</span>
-            <span>Transportasi {transportasiPct.toFixed(0)}% 🚌</span>
+            <span className="inline-flex items-center gap-1"><Utensils className="h-3 w-3 text-amber-600 dark:text-amber-300" /> {makananPct.toFixed(0)}% Makanan</span>
+            <span className="inline-flex items-center gap-1">Transportasi {transportasiPct.toFixed(0)}% <Bus className="h-3 w-3 text-indigo-600 dark:text-indigo-300" /></span>
           </div>
 
           {/* Two category cards */}
           <div className="grid gap-4 sm:grid-cols-2">
-            {items.map((item) => (
+            {items.map((item) => {
+              const ItemIcon = item.icon
+              return (
               <div
                 key={item.label}
                 className={`rounded-xl border p-4 ${item.colorBg} ${item.borderColor}`}
               >
                 {/* Category label */}
                 <div className="mb-3 flex items-center gap-2">
-                  <span className="text-xl">{item.emoji}</span>
+                  <span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${item.colorBg}`}>
+                    <ItemIcon className={`h-4 w-4 ${item.colorText}`} />
+                  </span>
                   <span className="text-sm font-bold text-white">{item.label}</span>
                   <span className={`ml-auto text-xs font-semibold ${item.colorText}`}>
                     {item.pct.toFixed(0)}%
@@ -927,7 +941,8 @@ function DailyEssentialCard({
                   </div>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
 
           {/* Combined total + highest food day */}
@@ -941,16 +956,16 @@ function DailyEssentialCard({
             </div>
 
             {highestMakananDay && (
-              <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3">
+              <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.08] px-4 py-3">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-orange-400">Hari Makan Tertinggi</span>
-                  <span className="text-[10px] rounded-full bg-orange-500/20 text-orange-300 px-1.5 py-0.5 font-bold">!</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">Hari Makan Tertinggi</span>
+                  <span className="text-[10px] rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 font-bold">!</span>
                 </div>
-                <p className="text-lg font-extrabold text-orange-400">{formatCompact(highestMakananDay.total)}</p>
-                <p className="text-[12px] text-slate-400 mt-0.5">
+                <p className="text-lg font-extrabold text-amber-700 dark:text-amber-300">{formatCompact(highestMakananDay.total)}</p>
+                <p className="text-[12px] text-slate-600 dark:text-slate-400 mt-0.5">
                   {new Date(`${highestMakananDay.date}T00:00:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" })}
                   {" — "}
-                  <span className="text-slate-300 font-medium">
+                  <span className="text-slate-800 dark:text-slate-300 font-medium">
                     {((highestMakananDay.total / makanan) * 100).toFixed(0)}% dari total makan
                   </span>
                 </p>
@@ -978,13 +993,13 @@ function CategoryShareChart({
   tone: "expense" | "income"
 }) {
   const total = data.reduce((sum, item) => sum + item.amount, 0)
-  const icon = tone === "income" ? "📈" : "📉"
+  const ChartIcon = tone === "income" ? TrendingUp : TrendingDown
 
   return (
     <div className="rounded-xl border bg-card p-5">
       <div className="mb-5 space-y-1">
         <div className="flex items-center gap-2">
-          <span className="text-base">{icon}</span>
+          <ChartIcon className={`h-4 w-4 ${tone === "income" ? "text-emerald-400" : "text-rose-400"}`} />
           <h3 className="text-sm font-bold uppercase tracking-wider text-white">{title}</h3>
         </div>
         <p className="text-[13px] font-medium text-slate-400">
